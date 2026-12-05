@@ -1,0 +1,17 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# React
+node_modules/
+frontend/node_modules/
+frontend/dist/
+
+# Database and environment files
+*.db
+.env
+
+# Editor
+.vscode/

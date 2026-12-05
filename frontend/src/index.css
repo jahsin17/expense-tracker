@@ -1,0 +1,31 @@
+
+:root {
+  font-family: Arial, sans-serif;
+  color: #222222;
+  background: #f4f6fa;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+h1, h2, h3, p {
+  color: #222222;
+}
+
+input, select {
+  background: white;
+  color: #222222;
+}
+
+input::placeholder {
+  color: #888888;
+}

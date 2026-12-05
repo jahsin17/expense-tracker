@@ -1,0 +1,262 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #f4f4f4;
+  color: #202020;
+}
+
+.app {
+  max-width: 1100px;
+  margin: auto;
+  padding: 30px 24px;
+}
+
+/* Header */
+header {
+  background: #C0C0C0;
+  color: #000000;
+  padding: 28px 32px;
+  border-radius: 14px;
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+header h1 {
+  color: #000000;
+  font-size: 30px;
+  margin-bottom: 5px;
+  font-weight: 700;
+}
+
+header p {
+  color: #000000;
+  font-size: 14px;
+}
+
+/* Main content */
+main {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Summary cards */
+.summary {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.card {
+  background: #ffffff;
+  padding: 26px;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+  border: 1px solid #d6d6d6;
+}
+
+.card h3 {
+  color: #666666;
+  font-size: 15px;
+  font-weight: 500;
+  margin-bottom: 12px;
+}
+
+.card h2 {
+  color: #000000;
+  font-size: 28px;
+}
+
+/* Sections */
+.expense-section {
+  background: #ffffff;
+  padding: 26px;
+  border-radius: 14px;
+  border: 1px solid #d6d6d6;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.expense-section h2 {
+  color: #000000;
+  font-size: 20px;
+  margin-bottom: 20px;
+}
+
+/* Forms and filters */
+form {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #c9c9c9;
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 14px;
+  color: #202020;
+  outline: none;
+}
+
+input:focus,
+select:focus {
+  border-color: #888888;
+  box-shadow: 0 0 0 3px rgba(150, 150, 150, 0.15);
+}
+
+label {
+  color: #333333;
+  font-size: 14px;
+  align-self: center;
+}
+
+/* Buttons */
+button {
+  background: #C0C0C0;
+  color: #000000;
+  border: 1px solid #A9A9A9;
+  border-radius: 8px;
+  padding: 11px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+button:hover {
+  background: #A9A9A9;
+  color: #000000;
+}
+
+form button {
+  width: fit-content;
+}
+
+/* Category and expense items */
+.expense-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 16px 0;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.expense-item:last-child {
+  border-bottom: none;
+}
+
+.expense-item h3 {
+  font-size: 15px;
+  color: #222222;
+  margin-bottom: 4px;
+}
+
+.expense-item p {
+  color: #777777;
+  font-size: 13px;
+}
+
+.expense-item strong {
+  color: #000000;
+  white-space: nowrap;
+}
+
+.expense-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.expense-actions button {
+  padding: 8px 13px;
+  font-size: 12px;
+}
+
+/* Delete button remains red */
+.expense-actions button:last-child {
+  background: #dc2626;
+  color: #ffffff;
+  border: none;
+}
+
+.expense-actions button:last-child:hover {
+  background: #b91c1c;
+}
+
+/* History filters */
+.expense-section > input,
+.expense-section > select {
+  margin-bottom: 12px;
+}
+
+.expense-section > label {
+  display: inline-block;
+  margin: 8px 10px 8px 0;
+}
+
+.expense-section > button {
+  margin: 8px 8px 12px 0;
+}
+
+/* Page navigation buttons */
+main > button {
+  align-self: center;
+  min-width: 200px;
+  padding: 13px 22px;
+}
+
+/* Mobile responsive design */
+@media (max-width: 600px) {
+  .app {
+    padding: 16px;
+  }
+
+  header {
+    padding: 22px;
+  }
+
+  header h1 {
+    font-size: 25px;
+  }
+
+  .summary {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    padding: 20px;
+  }
+
+  .card h2 {
+    font-size: 24px;
+  }
+
+  .expense-section {
+    padding: 18px;
+  }
+
+  form {
+    grid-template-columns: 1fr;
+  }
+
+  .expense-item {
+    flex-wrap: wrap;
+  }
+
+  .expense-actions {
+    width: 100%;
+  }
+
+  .expense-actions button {
+    flex: 1;
+  }
+}
