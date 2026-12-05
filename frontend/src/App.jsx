@@ -2,6 +2,8 @@
 import { useState, useEffect } from 'react'
 import './App.css'
 
+const API = 'http://localhost:5000/api'
+
 function App() {
   const [expenses, setExpenses] = useState([])
   const [editingId, setEditingId] = useState(null)
@@ -19,27 +21,173 @@ function App() {
 
   const [budget, setBudget] = useState('')
 
-  // Load budget from SQLite
+  // Authentication states
+  const [user, setUser] = useState(null)
+  const [authLoading, setAuthLoading] = useState(true)
+  const [authMode, setAuthMode] = useState('login')
+  const [authName, setAuthName] = useState('')
+  const [authEmail, setAuthEmail] = useState('')
+  const [authPassword, setAuthPassword] = useState('')
+  const [authError, setAuthError] = useState('')
+
+  // Check whether the user is already logged in
   useEffect(() => {
-    fetch('http://127.0.0.1:5000/api/budget')
-      .then(response => {
-        if (!response.ok) throw new Error('Failed to load budget')
-        return response.json()
-      })
-      .then(data => {
-        setBudget(data.amount === null ? '' : String(data.amount))
-      })
-      .catch(error => console.error('Error loading budget:', error))
+    checkSession()
   }, [])
+
+  async function checkSession() {
+    try {
+      const response = await fetch(`${API}/auth/me`, {
+        credentials: 'include'
+      })
+
+      if (!response.ok) {
+        setUser(null)
+        return
+      }
+
+      const data = await response.json()
+      setUser(data.user || data)
+
+      await loadUserData()
+
+    } catch (error) {
+      console.error('Session check failed:', error)
+      setUser(null)
+    } finally {
+      setAuthLoading(false)
+    }
+  }
+
+  // Load expenses and budget for the logged-in user
+  async function loadUserData() {
+    try {
+      const [expenseResponse, budgetResponse] = await Promise.all([
+        fetch(`${API}/expenses`, {
+          credentials: 'include'
+        }),
+        fetch(`${API}/budget`, {
+          credentials: 'include'
+        })
+      ])
+
+      if (!expenseResponse.ok || !budgetResponse.ok) {
+        throw new Error('Could not load your account data.')
+      }
+
+      const expenseData = await expenseResponse.json()
+      const budgetData = await budgetResponse.json()
+
+      setExpenses(expenseData.map(expense => ({
+        ...expense,
+        amount: Number(expense.amount)
+      })))
+
+      setBudget(
+        budgetData.amount === null ? '' : String(budgetData.amount)
+      )
+
+    } catch (error) {
+      console.error('Error loading account data:', error)
+    }
+  }
+
+  // Login or register
+  async function handleAuth(event) {
+    event.preventDefault()
+    setAuthError('')
+
+    const endpoint =
+      authMode === 'login' ? '/auth/login' : '/auth/register'
+
+    const body = authMode === 'login'
+      ? {
+          email: authEmail,
+          password: authPassword
+        }
+      : {
+          name: authName,
+          email: authEmail,
+          password: authPassword
+        }
+
+    try {
+      const response = await fetch(`${API}${endpoint}`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(body)
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Authentication failed.')
+      }
+
+      const meResponse = await fetch(`${API}/auth/me`, {
+        credentials: 'include'
+      })
+
+      if (!meResponse.ok) {
+        throw new Error('Could not verify your login.')
+      }
+
+      const userData = await meResponse.json()
+
+      setUser(userData.user || userData)
+      await loadUserData()
+
+      setAuthPassword('')
+      setAuthName('')
+      setAuthEmail('')
+      setPage('dashboard')
+
+    } catch (error) {
+      setAuthError(error.message)
+    }
+  }
+
+  // Logout
+  async function handleLogout() {
+    try {
+      const response = await fetch(`${API}/auth/logout`, {
+        method: 'POST',
+        credentials: 'include'
+      })
+
+      if (!response.ok) {
+        throw new Error('Could not log out.')
+      }
+
+      setUser(null)
+      setExpenses([])
+      setBudget('')
+      clearForm()
+      clearFilters()
+      setPage('dashboard')
+
+      setAuthMode('login')
+      setAuthError('')
+      setAuthEmail('')
+      setAuthPassword('')
+
+    } catch (error) {
+      alert(error.message)
+    }
+  }
 
   // Save budget to SQLite
   useEffect(() => {
-    if (budget === '' || Number(budget) <= 0) return
+    if (!user || budget === '' || Number(budget) <= 0) return
 
-    const saveBudget = async () => {
+    async function saveBudget() {
       try {
-        const response = await fetch('http://127.0.0.1:5000/api/budget', {
+        const response = await fetch(`${API}/budget`, {
           method: 'PUT',
+          credentials: 'include',
           headers: {
             'Content-Type': 'application/json'
           },
@@ -57,14 +205,14 @@ function App() {
     }
 
     saveBudget()
-  }, [budget])
+  }, [budget, user])
 
   // Fetch expenses from Flask
   async function fetchExpensesAgain() {
     try {
-      const response = await fetch(
-        'http://127.0.0.1:5000/api/expenses'
-      )
+      const response = await fetch(`${API}/expenses`, {
+        credentials: 'include'
+      })
 
       if (!response.ok) {
         throw new Error('Failed to fetch expenses')
@@ -76,15 +224,11 @@ function App() {
         ...expense,
         amount: Number(expense.amount)
       })))
+
     } catch (error) {
       console.error('Error fetching expenses:', error)
     }
   }
-
-  // Load expenses automatically when application starts
-  useEffect(() => {
-    fetchExpensesAgain()
-  }, [])
 
   // Total spending
   const total = expenses.reduce((sum, expense) => {
@@ -148,10 +292,11 @@ function App() {
     try {
       const response = await fetch(
         isEditing
-          ? `http://127.0.0.1:5000/api/expenses/${editingId}`
-          : 'http://127.0.0.1:5000/api/expenses',
+          ? `${API}/expenses/${editingId}`
+          : `${API}/expenses`,
         {
           method: isEditing ? 'PUT' : 'POST',
+          credentials: 'include',
           headers: {
             'Content-Type': 'application/json'
           },
@@ -205,12 +350,10 @@ function App() {
     if (!confirmDelete) return
 
     try {
-      const response = await fetch(
-        `http://127.0.0.1:5000/api/expenses/${id}`,
-        {
-          method: 'DELETE'
-        }
-      )
+      const response = await fetch(`${API}/expenses/${id}`, {
+        method: 'DELETE',
+        credentials: 'include'
+      })
 
       const data = await response.json()
 
@@ -300,12 +443,125 @@ function App() {
     URL.revokeObjectURL(url)
   }
 
+  // Show loading while checking login session
+  if (authLoading) {
+    return (
+      <div className="app">
+        <header>
+          <h1>EVERY PENNY MATTERS</h1>
+          <p>Track your expenses. Manage your money.</p>
+        </header>
+        <main>
+          <section className="expense-section">
+            <p>Checking your session...</p>
+          </section>
+        </main>
+      </div>
+    )
+  }
+
+  // Login and registration page
+  if (!user) {
+    return (
+      <div className="app">
+
+        <header>
+          <h1>EVERY PENNY MATTERS</h1>
+          <p>Track your expenses. Manage your money.</p>
+        </header>
+
+        <main>
+          <section className="expense-section">
+
+            <h2>
+              {authMode === 'login' ? 'Login' : 'Create Account'}
+            </h2>
+
+            <form onSubmit={handleAuth}>
+
+              {authMode === 'register' && (
+                <input
+                  type="text"
+                  placeholder="Your name"
+                  required
+                  value={authName}
+                  onChange={e => setAuthName(e.target.value)}
+                />
+              )}
+
+              <input
+                type="email"
+                placeholder="Email address"
+                required
+                value={authEmail}
+                onChange={e => setAuthEmail(e.target.value)}
+              />
+
+              <input
+                type="password"
+                placeholder="Password (minimum 8 characters)"
+                required
+                minLength="8"
+                value={authPassword}
+                onChange={e => setAuthPassword(e.target.value)}
+              />
+
+              {authError && (
+                <p style={{
+                  color: '#dc2626',
+                  fontWeight: 'bold'
+                }}>
+                  {authError}
+                </p>
+              )}
+
+              <button type="submit">
+                {authMode === 'login' ? 'Login' : 'Register'}
+              </button>
+
+            </form>
+
+            <p>
+              {authMode === 'login'
+                ? "Don't have an account?"
+                : 'Already have an account?'}
+            </p>
+
+            <button
+              type="button"
+              onClick={() => {
+                setAuthMode(
+                  authMode === 'login' ? 'register' : 'login'
+                )
+                setAuthError('')
+              }}
+            >
+              {authMode === 'login'
+                ? 'Create Account'
+                : 'Back to Login'}
+            </button>
+
+          </section>
+        </main>
+
+      </div>
+    )
+  }
+
   return (
     <div className="app">
 
       <header>
         <h1>EVERY PENNY MATTERS</h1>
         <p>Track your expenses. Manage your money.</p>
+
+        <p>
+          Welcome, {user.name || user.email || 'User'}!
+        </p>
+
+        <button type="button" onClick={handleLogout}>
+          Logout
+        </button>
       </header>
 
       <main>
