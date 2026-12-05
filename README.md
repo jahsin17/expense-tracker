@@ -1,18 +1,32 @@
 # Expense Tracker
 
-A web-based Expense Tracker application that helps users manage their daily expenses, monitor monthly spending, and stay within a set budget.
+A full-stack web-based Expense Tracker application that helps users manage daily expenses, monitor monthly spending, and stay within a set budget. The application supports multiple user accounts, with each user having separate expenses and budget information.
 
 ## Features
 
+### User Authentication
+- User registration
+- Login and logout functionality
+- Session management
+- Password hashing for secure password storage
+- Separate expense records and budgets for each user
+
+### Expense Management
 - Add, view, edit, and delete expenses (CRUD operations)
 - Search expenses by title
 - Filter expenses by category and date range
 - View total and monthly spending
 - View category-wise expense breakdown
+
+### Budget Management
 - Set a monthly budget
-- Receive a warning when spending reaches the budget
+- Monitor remaining budget
+- Receive a warning when spending reaches or exceeds the budget
+- Store budget information separately for each user
+
+### Additional Features
 - Export expense history as a CSV file
-- Store expenses and budget persistently using SQLite
+- Persistent data storage using SQLite
 - Responsive user interface
 
 ## Technologies Used
@@ -27,6 +41,7 @@ A web-based Expense Tracker application that helps users manage their daily expe
 **Backend**
 - Python
 - Flask
+- Flask-CORS
 - REST API
 
 **Database**
@@ -38,6 +53,7 @@ A web-based Expense Tracker application that helps users manage their daily expe
 expense-tracker/
 ├── backend/
 │   ├── app.py
+│   ├── expenses.db
 │   └── ...
 ├── frontend/
 │   ├── src/
@@ -48,7 +64,7 @@ expense-tracker/
 
 ## How to Run the Project
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/jahsin17/expense-tracker.git
@@ -82,7 +98,7 @@ python app.py
 
 Backend runs at:
 
-`http://127.0.0.1:5000`
+`http://localhost:5000`
 
 ### 3. Run the Frontend
 
@@ -100,18 +116,36 @@ Open the local URL displayed by Vite, usually:
 
 ## API Endpoints
 
+### Authentication
+
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/expenses` | Retrieve all expenses |
+| POST | `/api/auth/register` | Register a new user |
+| POST | `/api/auth/login` | Log in |
+| POST | `/api/auth/logout` | Log out |
+| GET | `/api/auth/me` | Get current user information |
+
+### Expense Management
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/expenses` | Retrieve user's expenses |
 | POST | `/api/expenses` | Add an expense |
 | PUT | `/api/expenses/<id>` | Update an expense |
 | DELETE | `/api/expenses/<id>` | Delete an expense |
-| GET | `/api/budget` | Retrieve monthly budget |
-| PUT | `/api/budget` | Save monthly budget |
+
+### Budget Management
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/budget` | Retrieve user's monthly budget |
+| PUT | `/api/budget` | Save or update monthly budget |
 
 ## Database
 
-SQLite is used to store expense records and monthly budget information. Data remains available after refreshing or restarting the application.
+SQLite is used to store user accounts, expense records, and monthly budget information.
+
+Passwords are stored as hashes rather than plain text. Each registered user has separate expense and budget records. Data remains available after refreshing or restarting the application.
 
 ## Author
 
